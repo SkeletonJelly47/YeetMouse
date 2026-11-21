@@ -5,9 +5,15 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
   };
 
-  outputs = inputs @ { self, nixpkgs }: let
+  outputs = inputs @ {
+    self,
+    nixpkgs,
+  }: let
     inherit (inputs.nixpkgs) lib;
-    shortRev = if (self ? shortRev) then self.shortRev else self.dirtyRev;
+    shortRev =
+      if (self ? shortRev)
+      then self.shortRev
+      else self.dirtyRev;
     packageInputs = pkgs: {
       inherit shortRev;
       inherit (pkgs.linuxPackages) kernel kernelModuleMakeFlags;
@@ -24,6 +30,16 @@
       pkgs = nixpkgs.legacyPackages.${system};
     in {
       yeetmouse = pkgs.callPackage ./package.nix (packageInputs pkgs);
+    });
+    devShells = eachSystem (system: let
+      pkgs = nixpkgs.legacyPackages.${system};
+    in {
+      default = pkgs.mkShell {
+        packages = with pkgs; [
+          statix
+          deadnix
+        ];
+      };
     });
   };
 }
