@@ -31,6 +31,7 @@
     in {
       yeetmouse = pkgs.callPackage ./package.nix (packageInputs pkgs);
     });
+
     devShells = eachSystem (system: let
       pkgs = nixpkgs.legacyPackages.${system};
     in {
